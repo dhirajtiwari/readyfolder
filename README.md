@@ -1,5 +1,9 @@
 # readyfolder
 
+**[Try the live app →](https://dhirajtiwari.github.io/readyfolder/)** · Runs 100% in your browser · Zero backend · Zero tracking
+
+![readyfolder — sunlit glassmorphism evidence organiser with live category rings and 12-month renewal outlook](docs/screenshot-hero.png)
+
 **A local-first, open-source evidence pack and readiness checklist engine.** Load a checklist rule pack, record your own dates and attach your own documents, and get a deterministic readiness score, status for every item, and a dated evidence folder (ZIP) or printable PDF report. Everything runs in your browser.
 
 > **Unofficial organisational tool. Not advice.** Nothing here is legal, tax, financial, regulatory or professional advice. readyfolder is independent and not affiliated with any government department, public body or regulator. Check current requirements yourself with the relevant official sources or a qualified adviser. See [DISCLAIMER.md](DISCLAIMER.md).
