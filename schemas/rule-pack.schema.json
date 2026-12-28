@@ -1,0 +1,372 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/evidence-pack-engine/rule-pack.schema.json",
+  "title": "Evidence Pack Rule Pack",
+  "description": "Schema for a pluggable, user-editable readiness checklist rule pack. Rule packs are original checklists written by their authors. They must not contain copied third-party or government text. Dates, intervals, fees and thresholds are user-editable and are never treated as official requirements.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "pack",
+    "sections"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+$"
+    },
+    "pack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "version",
+        "language",
+        "origin",
+        "contentStatement"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "en-GB",
+            "en"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "original-synthetic",
+            "user-authored"
+          ],
+          "description": "original-synthetic = written by the project as a generic example. user-authored = created or edited by the user. No other origin is accepted."
+        },
+        "contentStatement": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600,
+          "description": "Plain statement that the pack is an organisational checklist, not an official or legal list of requirements."
+        },
+        "subjectLabel": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "What one record is called, e.g. 'Property'."
+        },
+        "lastEditedByUser": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      }
+    },
+    "userEditableDefaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional starting values the user can change. Blank means the user fills it in.",
+      "properties": {
+        "reminderLeadDays": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 3650
+        },
+        "targetDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "targetDateLabel": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "$ref": "#/$defs/section"
+      }
+    }
+  },
+  "$defs": {
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "items"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "importance",
+        "fields"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "helpText": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Plain-language hint written by the pack author."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "document",
+            "record",
+            "confirmation",
+            "date",
+            "note"
+          ]
+        },
+        "importance": {
+          "type": "string",
+          "enum": [
+            "core",
+            "recommended",
+            "optional"
+          ],
+          "description": "Pack author's own suggestion for organising the checklist. Not an official classification."
+        },
+        "appliesWhen": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Optional condition on another field, e.g. only show gas safety check when hasGasSupply is yes.",
+          "required": [
+            "field",
+            "equals"
+          ],
+          "properties": {
+            "field": {
+              "type": "string",
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+            },
+            "equals": {
+              "type": [
+                "string",
+                "boolean",
+                "number"
+              ]
+            }
+          }
+        },
+        "fields": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "attachment": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "allowed": {
+              "type": "boolean",
+              "default": true
+            },
+            "maxFiles": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 5
+            },
+            "acceptedTypes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "application/pdf",
+                  "image/png",
+                  "image/jpeg"
+                ]
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "expiry": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Optional expiry tracking. The interval is a user-editable default only; the user sets the real date from their own document.",
+          "properties": {
+            "tracksExpiry": {
+              "type": "boolean"
+            },
+            "defaultIntervalMonths": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 600
+            },
+            "intervalIsUserEditable": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "userEditable": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "date",
+            "boolean",
+            "number",
+            "money",
+            "select",
+            "textarea"
+          ]
+        },
+        "required": {
+          "type": "boolean",
+          "default": false
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "maxItems": 30
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+        },
+        "placeholder": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "default": {
+          "type": [
+            "string",
+            "boolean",
+            "number",
+            "null"
+          ]
+        },
+        "sensitive": {
+          "type": "boolean",
+          "default": false,
+          "description": "If true, the UI warns before including this value in an exported pack."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "select"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "options"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

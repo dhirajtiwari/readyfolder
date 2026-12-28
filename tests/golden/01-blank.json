@@ -1,0 +1,47 @@
+{
+  "name": "01-blank",
+  "description": "Nothing entered: every applicable item missing",
+  "answers": {
+    "asOfDate": "2026-12-28",
+    "reminderLeadDays": 30,
+    "items": {}
+  },
+  "expected": {
+    "score": 0,
+    "counts": {
+      "missing": 13,
+      "valid": 0,
+      "expiring_soon": 0,
+      "expired": 0,
+      "not_applicable": 0
+    },
+    "statuses": {
+      "property-details": "missing",
+      "my-target-date": "missing",
+      "gas-safety-check": "missing",
+      "electrical-check": "missing",
+      "smoke-carbon-alarms": "missing",
+      "energy-certificate": "missing",
+      "tenancy-agreement": "missing",
+      "rent-record": "missing",
+      "deposit-record": "missing",
+      "inventory": "missing",
+      "licence-record": "missing",
+      "insurance-record": "missing",
+      "my-notes": "missing"
+    },
+    "gaps": [
+      "property-details",
+      "gas-safety-check",
+      "electrical-check",
+      "smoke-carbon-alarms",
+      "energy-certificate",
+      "tenancy-agreement",
+      "rent-record",
+      "deposit-record",
+      "inventory"
+    ],
+    "expiringSoon": [],
+    "expiryDates": {}
+  }
+}

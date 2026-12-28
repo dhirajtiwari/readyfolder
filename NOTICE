@@ -1,0 +1,30 @@
+Evidence Pack & Readiness Checklist Engine (readyfolder)
+Copyright 2026 Dhiraj Tiwari
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This is an independent, unofficial, non-commercial open-source project. It is not
+affiliated with or endorsed by any government department, public body or regulator.
+
+Content statement:
+- This project contains no government data, no Crown Copyright material, no copied
+  statutory text or citations, and makes no calls to any government system or API.
+- Example rule packs are original, synthetic checklists written by the project in
+  its own words. Dates, fees and intervals are blank or user-editable.
+- Users must verify any official requirements themselves.
+
+Dependency policy:
+- Third-party dependencies are limited to permissive licences (MIT, Apache-2.0,
+  BSD-2-Clause, BSD-3-Clause, ISC; SIL OFL 1.1 for fonts). No copyleft code.
+- Attributions for bundled third-party components will be listed below, generated
+  at release time by the licence-check workflow.
+
+Third-party attributions (bundled into the static build):
+- React and React DOM 19.3.1, MIT License, Copyright (c) Meta Platforms, Inc. and affiliates.
+- Ajv 8.21.0, MIT License, Copyright (c) 2015-2021 Evgeny Poberezkin.
+- ajv-formats 3.0.1, MIT License, Copyright (c) 2020 Evgeny Poberezkin.
+- fflate 0.8.4, MIT License, Copyright (c) 2026 Arjun Barrett.
+- The generated rule-pack validator (src/engine/generated/) contains Ajv runtime helper
+  code, covered by Ajv's MIT License.
+Build and test tooling (Vite, Vitest, TypeScript, ESLint and others) is not bundled; see
+package.json and the output of "npm run check:licences".

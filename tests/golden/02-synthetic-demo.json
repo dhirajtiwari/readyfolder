@@ -1,0 +1,154 @@
+{
+  "name": "02-synthetic-demo",
+  "description": "Built-in synthetic demo property",
+  "answers": {
+    "asOfDate": "2026-12-28",
+    "reminderLeadDays": 30,
+    "items": {
+      "property-details": {
+        "values": {
+          "propertyRef": "Flat 2, 1 Example Street",
+          "propertyType": "Flat",
+          "bedrooms": 2,
+          "hasGasSupply": false,
+          "regionOrArea": "Example Area"
+        }
+      },
+      "my-target-date": {
+        "values": {
+          "targetDate": "2027-02-15"
+        }
+      },
+      "gas-safety-check": {
+        "values": {}
+      },
+      "electrical-check": {
+        "values": {
+          "electricalDocType": "Inspection report",
+          "electricalDate": "2022-01-11",
+          "electricalNextDue": "2027-01-10"
+        },
+        "attachments": [
+          {
+            "id": "demo-electrical-check",
+            "name": "synthetic-electrical-report.pdf",
+            "type": "application/pdf",
+            "size": 0,
+            "synthetic": true
+          }
+        ]
+      },
+      "smoke-carbon-alarms": {
+        "values": {
+          "alarmsChecked": true,
+          "alarmsCheckedDate": "2026-12-01"
+        }
+      },
+      "energy-certificate": {
+        "values": {
+          "energyRating": "C",
+          "energyCertDate": "2016-06-03",
+          "energyCertExpiry": "2026-06-01",
+          "energyCertRef": "SYNTH-0001"
+        },
+        "attachments": [
+          {
+            "id": "demo-energy-certificate",
+            "name": "synthetic-energy-certificate.pdf",
+            "type": "application/pdf",
+            "size": 0,
+            "synthetic": true
+          }
+        ]
+      },
+      "tenancy-agreement": {
+        "values": {
+          "agreementDate": "2026-03-01",
+          "tenancyStart": "2026-03-15",
+          "furnished": "Unfurnished"
+        },
+        "attachments": [
+          {
+            "id": "demo-tenancy-agreement",
+            "name": "synthetic-tenancy-agreement.pdf",
+            "type": "application/pdf",
+            "size": 0,
+            "synthetic": true
+          }
+        ]
+      },
+      "rent-record": {
+        "values": {
+          "rentAmount": 950,
+          "rentFrequency": "Monthly",
+          "billsIncluded": false
+        }
+      },
+      "deposit-record": {
+        "values": {
+          "depositAmount": 1095,
+          "depositReceivedDate": "2026-03-01",
+          "depositHeldWith": "Example deposit scheme",
+          "depositInfoGiven": true,
+          "depositInfoGivenDate": "2026-03-05"
+        }
+      },
+      "inventory": {
+        "values": {}
+      },
+      "licence-record": {
+        "values": {},
+        "notApplicable": true
+      },
+      "insurance-record": {
+        "values": {
+          "insurer": "Example Insurance Co",
+          "insuranceRenewal": "2027-01-15"
+        }
+      },
+      "my-notes": {
+        "values": {
+          "notes": "Synthetic note: replace the hallway bulb before the next viewing."
+        }
+      }
+    }
+  },
+  "expected": {
+    "score": 79,
+    "counts": {
+      "missing": 1,
+      "valid": 7,
+      "expiring_soon": 2,
+      "expired": 1,
+      "not_applicable": 2
+    },
+    "statuses": {
+      "property-details": "valid",
+      "my-target-date": "valid",
+      "gas-safety-check": "not_applicable",
+      "electrical-check": "expiring_soon",
+      "smoke-carbon-alarms": "valid",
+      "energy-certificate": "expired",
+      "tenancy-agreement": "valid",
+      "rent-record": "valid",
+      "deposit-record": "valid",
+      "inventory": "missing",
+      "licence-record": "not_applicable",
+      "insurance-record": "expiring_soon",
+      "my-notes": "valid"
+    },
+    "gaps": [
+      "energy-certificate",
+      "inventory"
+    ],
+    "expiringSoon": [
+      "electrical-check",
+      "insurance-record"
+    ],
+    "expiryDates": {
+      "electrical-check": "2027-01-10",
+      "energy-certificate": "2026-06-01",
+      "insurance-record": "2027-01-15"
+    }
+  }
+}

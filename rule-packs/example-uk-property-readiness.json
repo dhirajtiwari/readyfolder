@@ -1,0 +1,481 @@
+{
+  "schemaVersion": "1.0.0",
+  "pack": {
+    "id": "example-uk-property-readiness",
+    "title": "Example: UK property readiness checklist",
+    "version": "0.1.0",
+    "language": "en-GB",
+    "description": "A generic, synthetic example checklist to help someone organise the paperwork for a rented property into one evidence folder. Written by this project in its own words as a demonstration.",
+    "origin": "original-synthetic",
+    "contentStatement": "This is an organisational checklist only. It is not an official list, it contains no government data, and it does not say what any law requires. Check current requirements yourself with the relevant official sources or a qualified adviser, and edit this pack to match.",
+    "subjectLabel": "Property",
+    "lastEditedByUser": null
+  },
+  "userEditableDefaults": {
+    "reminderLeadDays": 30,
+    "targetDate": null,
+    "targetDateLabel": "My own target date (optional)",
+    "notes": "All dates, intervals and amounts in this pack are blank or are editable suggestions. Fill them in from your own documents."
+  },
+  "sections": [
+    {
+      "id": "property-basics",
+      "title": "Property basics",
+      "description": "Simple details that identify the property in your folder.",
+      "items": [
+        {
+          "id": "property-details",
+          "label": "Property details",
+          "kind": "record",
+          "importance": "core",
+          "fields": [
+            {
+              "id": "propertyRef",
+              "label": "Your reference for this property",
+              "type": "text",
+              "maxLength": 80,
+              "placeholder": "e.g. Flat 2, Example Street"
+            },
+            {
+              "id": "propertyType",
+              "label": "Property type",
+              "type": "select",
+              "options": [
+                "House",
+                "Flat",
+                "Maisonette",
+                "Room",
+                "Other"
+              ]
+            },
+            {
+              "id": "bedrooms",
+              "label": "Number of bedrooms",
+              "type": "number"
+            },
+            {
+              "id": "hasGasSupply",
+              "label": "Does the property have a gas supply?",
+              "type": "boolean"
+            },
+            {
+              "id": "regionOrArea",
+              "label": "Region or area (optional, for your own notes)",
+              "type": "text",
+              "maxLength": 80
+            }
+          ]
+        },
+        {
+          "id": "my-target-date",
+          "label": "My own target date",
+          "helpText": "Set any date you want to be ready by. This pack does not supply official deadlines.",
+          "kind": "date",
+          "importance": "optional",
+          "fields": [
+            {
+              "id": "targetDate",
+              "label": "Target date",
+              "type": "date"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safety-checks",
+      "title": "Safety checks",
+      "items": [
+        {
+          "id": "gas-safety-check",
+          "label": "Gas safety check",
+          "helpText": "Keep a copy of your latest gas safety check and note its dates.",
+          "kind": "document",
+          "importance": "core",
+          "appliesWhen": {
+            "field": "hasGasSupply",
+            "equals": true
+          },
+          "fields": [
+            {
+              "id": "gasCheckDate",
+              "label": "Date of check",
+              "type": "date"
+            },
+            {
+              "id": "gasNextDue",
+              "label": "Next check due (from your document)",
+              "type": "date"
+            },
+            {
+              "id": "gasEngineer",
+              "label": "Engineer or company (optional)",
+              "type": "text",
+              "maxLength": 120
+            }
+          ],
+          "attachment": {
+            "allowed": true,
+            "maxFiles": 5,
+            "acceptedTypes": [
+              "application/pdf",
+              "image/png",
+              "image/jpeg"
+            ]
+          },
+          "expiry": {
+            "tracksExpiry": true,
+            "defaultIntervalMonths": null,
+            "intervalIsUserEditable": true
+          }
+        },
+        {
+          "id": "electrical-check",
+          "label": "Electrical check",
+          "helpText": "Keep a copy of your latest electrical inspection report or installation certificate.",
+          "kind": "document",
+          "importance": "core",
+          "fields": [
+            {
+              "id": "electricalDocType",
+              "label": "Document type",
+              "type": "select",
+              "options": [
+                "Inspection report",
+                "Installation certificate",
+                "Other"
+              ]
+            },
+            {
+              "id": "electricalDate",
+              "label": "Date of document",
+              "type": "date"
+            },
+            {
+              "id": "electricalNextDue",
+              "label": "Next check due (from your document)",
+              "type": "date"
+            }
+          ],
+          "attachment": {
+            "allowed": true,
+            "maxFiles": 5,
+            "acceptedTypes": [
+              "application/pdf",
+              "image/png",
+              "image/jpeg"
+            ]
+          },
+          "expiry": {
+            "tracksExpiry": true,
+            "defaultIntervalMonths": null,
+            "intervalIsUserEditable": true
+          }
+        },
+        {
+          "id": "smoke-carbon-alarms",
+          "label": "Smoke and carbon monoxide alarms checked",
+          "kind": "confirmation",
+          "importance": "recommended",
+          "fields": [
+            {
+              "id": "alarmsChecked",
+              "label": "Checked",
+              "type": "boolean"
+            },
+            {
+              "id": "alarmsCheckedDate",
+              "label": "Date checked",
+              "type": "date"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "energy",
+      "title": "Energy",
+      "items": [
+        {
+          "id": "energy-certificate",
+          "label": "Energy certificate",
+          "helpText": "Keep a copy of the property's energy certificate and note its details.",
+          "kind": "document",
+          "importance": "core",
+          "fields": [
+            {
+              "id": "energyRating",
+              "label": "Rating shown on certificate (optional)",
+              "type": "text",
+              "maxLength": 10
+            },
+            {
+              "id": "energyCertDate",
+              "label": "Date of certificate",
+              "type": "date"
+            },
+            {
+              "id": "energyCertExpiry",
+              "label": "Expiry date (from your certificate)",
+              "type": "date"
+            },
+            {
+              "id": "energyCertRef",
+              "label": "Certificate reference (optional)",
+              "type": "text",
+              "maxLength": 60
+            }
+          ],
+          "attachment": {
+            "allowed": true,
+            "maxFiles": 5,
+            "acceptedTypes": [
+              "application/pdf",
+              "image/png",
+              "image/jpeg"
+            ]
+          },
+          "expiry": {
+            "tracksExpiry": true,
+            "defaultIntervalMonths": null,
+            "intervalIsUserEditable": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "tenancy-paperwork",
+      "title": "Tenancy paperwork",
+      "items": [
+        {
+          "id": "tenancy-agreement",
+          "label": "Tenancy agreement",
+          "kind": "document",
+          "importance": "core",
+          "fields": [
+            {
+              "id": "agreementDate",
+              "label": "Date of agreement",
+              "type": "date"
+            },
+            {
+              "id": "tenancyStart",
+              "label": "Tenancy start date",
+              "type": "date"
+            },
+            {
+              "id": "furnished",
+              "label": "Furnished status",
+              "type": "select",
+              "options": [
+                "Furnished",
+                "Partly furnished",
+                "Unfurnished"
+              ]
+            }
+          ],
+          "attachment": {
+            "allowed": true,
+            "maxFiles": 5,
+            "acceptedTypes": [
+              "application/pdf",
+              "image/png",
+              "image/jpeg"
+            ]
+          }
+        },
+        {
+          "id": "rent-record",
+          "label": "Rent record",
+          "kind": "record",
+          "importance": "recommended",
+          "fields": [
+            {
+              "id": "rentAmount",
+              "label": "Rent amount",
+              "type": "money",
+              "sensitive": true
+            },
+            {
+              "id": "rentFrequency",
+              "label": "How often rent is paid",
+              "type": "select",
+              "options": [
+                "Weekly",
+                "Fortnightly",
+                "Monthly",
+                "Other"
+              ]
+            },
+            {
+              "id": "billsIncluded",
+              "label": "Are any bills included?",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "deposit-record",
+          "label": "Deposit record",
+          "helpText": "Note the deposit taken and where it is held, and keep the paperwork you gave the tenant.",
+          "kind": "record",
+          "importance": "core",
+          "fields": [
+            {
+              "id": "depositAmount",
+              "label": "Deposit amount",
+              "type": "money",
+              "sensitive": true
+            },
+            {
+              "id": "depositReceivedDate",
+              "label": "Date received",
+              "type": "date"
+            },
+            {
+              "id": "depositHeldWith",
+              "label": "Where the deposit is held (optional)",
+              "type": "text",
+              "maxLength": 120
+            },
+            {
+              "id": "depositInfoGiven",
+              "label": "Deposit information given to tenant",
+              "type": "boolean"
+            },
+            {
+              "id": "depositInfoGivenDate",
+              "label": "Date given",
+              "type": "date"
+            }
+          ],
+          "attachment": {
+            "allowed": true,
+            "maxFiles": 5,
+            "acceptedTypes": [
+              "application/pdf",
+              "image/png",
+              "image/jpeg"
+            ]
+          }
+        },
+        {
+          "id": "inventory",
+          "label": "Inventory and condition notes",
+          "kind": "document",
+          "importance": "recommended",
+          "fields": [
+            {
+              "id": "inventoryDate",
+              "label": "Date of inventory",
+              "type": "date"
+            }
+          ],
+          "attachment": {
+            "allowed": true,
+            "maxFiles": 5,
+            "acceptedTypes": [
+              "application/pdf",
+              "image/png",
+              "image/jpeg"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-records",
+      "title": "Other records",
+      "items": [
+        {
+          "id": "licence-record",
+          "label": "Property licence (if you have one)",
+          "helpText": "Only if a licence applies to your property. Leave blank if not.",
+          "kind": "document",
+          "importance": "optional",
+          "fields": [
+            {
+              "id": "licenceType",
+              "label": "Licence type (your own description)",
+              "type": "text",
+              "maxLength": 80
+            },
+            {
+              "id": "licenceNumber",
+              "label": "Licence number",
+              "type": "text",
+              "maxLength": 60,
+              "sensitive": true
+            },
+            {
+              "id": "licenceExpiry",
+              "label": "Expiry date",
+              "type": "date"
+            }
+          ],
+          "attachment": {
+            "allowed": true,
+            "maxFiles": 5,
+            "acceptedTypes": [
+              "application/pdf",
+              "image/png",
+              "image/jpeg"
+            ]
+          },
+          "expiry": {
+            "tracksExpiry": true,
+            "defaultIntervalMonths": null,
+            "intervalIsUserEditable": true
+          }
+        },
+        {
+          "id": "insurance-record",
+          "label": "Landlord insurance record",
+          "kind": "document",
+          "importance": "optional",
+          "fields": [
+            {
+              "id": "insurer",
+              "label": "Insurer (optional)",
+              "type": "text",
+              "maxLength": 120
+            },
+            {
+              "id": "insuranceRenewal",
+              "label": "Renewal date",
+              "type": "date"
+            }
+          ],
+          "attachment": {
+            "allowed": true,
+            "maxFiles": 5,
+            "acceptedTypes": [
+              "application/pdf",
+              "image/png",
+              "image/jpeg"
+            ]
+          },
+          "expiry": {
+            "tracksExpiry": true,
+            "defaultIntervalMonths": null,
+            "intervalIsUserEditable": true
+          }
+        },
+        {
+          "id": "my-notes",
+          "label": "My notes",
+          "kind": "note",
+          "importance": "optional",
+          "fields": [
+            {
+              "id": "notes",
+              "label": "Notes",
+              "type": "textarea",
+              "maxLength": 3000
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

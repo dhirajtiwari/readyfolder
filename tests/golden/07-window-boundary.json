@@ -1,0 +1,165 @@
+{
+  "name": "07-window-boundary",
+  "description": "Exactly 30 days vs 31 days before expiry",
+  "answers": {
+    "asOfDate": "2026-12-28",
+    "reminderLeadDays": 30,
+    "items": {
+      "property-details": {
+        "values": {
+          "propertyRef": "3 Sample Road",
+          "propertyType": "House",
+          "bedrooms": 3,
+          "hasGasSupply": true
+        }
+      },
+      "my-target-date": {
+        "values": {
+          "targetDate": "2027-03-01"
+        }
+      },
+      "gas-safety-check": {
+        "values": {
+          "gasCheckDate": "2026-10-01",
+          "gasNextDue": "2027-10-01"
+        },
+        "attachments": [
+          {
+            "id": "g-gas",
+            "name": "gas.pdf",
+            "type": "application/pdf",
+            "size": 100
+          }
+        ]
+      },
+      "electrical-check": {
+        "values": {
+          "electricalDate": "2025-05-01",
+          "electricalNextDue": "2030-05-01"
+        },
+        "attachments": [
+          {
+            "id": "g-elec",
+            "name": "elec.pdf",
+            "type": "application/pdf",
+            "size": 100
+          }
+        ]
+      },
+      "smoke-carbon-alarms": {
+        "values": {
+          "alarmsChecked": true,
+          "alarmsCheckedDate": "2026-12-20"
+        }
+      },
+      "energy-certificate": {
+        "values": {
+          "energyCertExpiry": "2027-01-28"
+        },
+        "attachments": [
+          {
+            "id": "g-epc",
+            "name": "epc.pdf",
+            "type": "application/pdf",
+            "size": 100
+          }
+        ]
+      },
+      "tenancy-agreement": {
+        "values": {
+          "agreementDate": "2026-02-01"
+        },
+        "attachments": [
+          {
+            "id": "g-ast",
+            "name": "ast.pdf",
+            "type": "application/pdf",
+            "size": 100
+          }
+        ]
+      },
+      "rent-record": {
+        "values": {
+          "rentAmount": 1200,
+          "rentFrequency": "Monthly"
+        }
+      },
+      "deposit-record": {
+        "values": {
+          "depositAmount": 1300,
+          "depositReceivedDate": "2026-02-01"
+        },
+        "attachments": [
+          {
+            "id": "g-dep",
+            "name": "dep.pdf",
+            "type": "application/pdf",
+            "size": 100
+          }
+        ]
+      },
+      "inventory": {
+        "values": {
+          "inventoryDate": "2026-02-01"
+        },
+        "attachments": [
+          {
+            "id": "g-inv",
+            "name": "inv.pdf",
+            "type": "application/pdf",
+            "size": 100
+          }
+        ]
+      },
+      "licence-record": {
+        "values": {},
+        "notApplicable": true
+      },
+      "insurance-record": {
+        "values": {
+          "insuranceRenewal": "2027-01-27"
+        }
+      },
+      "my-notes": {
+        "values": {
+          "notes": "Synthetic"
+        }
+      }
+    }
+  },
+  "expected": {
+    "score": 100,
+    "counts": {
+      "missing": 0,
+      "valid": 11,
+      "expiring_soon": 1,
+      "expired": 0,
+      "not_applicable": 1
+    },
+    "statuses": {
+      "property-details": "valid",
+      "my-target-date": "valid",
+      "gas-safety-check": "valid",
+      "electrical-check": "valid",
+      "smoke-carbon-alarms": "valid",
+      "energy-certificate": "valid",
+      "tenancy-agreement": "valid",
+      "rent-record": "valid",
+      "deposit-record": "valid",
+      "inventory": "valid",
+      "licence-record": "not_applicable",
+      "insurance-record": "expiring_soon",
+      "my-notes": "valid"
+    },
+    "gaps": [],
+    "expiringSoon": [
+      "insurance-record"
+    ],
+    "expiryDates": {
+      "gas-safety-check": "2027-10-01",
+      "electrical-check": "2030-05-01",
+      "energy-certificate": "2027-01-28",
+      "insurance-record": "2027-01-27"
+    }
+  }
+}
