@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-// Regression tests for the persona-walkthrough polish pass.
+// Regression tests for all 7 persona-walkthrough polish fixes under the Sample B glass UI.
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import App from '../src/App';
 import packJson from '../rule-packs/example-uk-property-readiness.json';
 import { validateRulePack } from '../src/engine/schema';
@@ -18,8 +18,14 @@ afterEach(() => cleanup());
 function card(label: string): HTMLElement {
   return screen.getByRole('heading', { name: label }).closest('article')!;
 }
+function expandCard(label: string): HTMLElement {
+  const c = card(label);
+  const btn = c.querySelector('button.doc-card-head') as HTMLButtonElement;
+  if (btn.getAttribute('aria-expanded') !== 'true') fireEvent.click(btn);
+  return c;
+}
 function badgeText(label: string): string {
-  return card(label).querySelector('.item-head .badge')!.textContent ?? '';
+  return card(label).querySelector('.status-pill')!.textContent ?? '';
 }
 
 describe('polish 1: human-readable conditional labels', () => {
@@ -38,34 +44,22 @@ describe('polish 1: human-readable conditional labels', () => {
 
   it('demo shows the human label in the UI', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Load synthetic demo property/i }));
+    fireEvent.click(screen.getByRole('button', { name: /load the demo property/i }));
     expect(card('Gas safety check').textContent).toContain('Only applies when "Does the property have a gas supply?" is Yes');
     expect(document.body.textContent).not.toContain('"hasGasSupply"');
   });
 });
 
 describe('polish 2: optional items are not shown as Missing', () => {
-  it('blank optional items show "Optional (not set)" and are left out of the Missing filter', () => {
+  it('blank optional items show "Optional" and are left out of the Needs attention filter', () => {
     render(<App />);
-    expect(badgeText('My own target date')).toBe('Optional (not set)');
-    expect(badgeText('My notes')).toBe('Optional (not set)');
+    expect(badgeText('My own target date')).toBe('Optional');
+    expect(badgeText('My notes')).toBe('Optional');
     expect(badgeText('Inventory and condition notes')).toBe('Missing');
 
-    const optionalChip = screen.getByRole('button', { name: /^Optional \(not set\) \((\d+)\)/ });
-    const optionalCount = Number(optionalChip.textContent!.match(/\((\d+)\)/)![1]);
-    const missingChip = screen.getByRole('button', { name: /^Missing \((\d+)\)/ });
-    const missingCount = Number(missingChip.textContent!.match(/\((\d+)\)/)![1]);
-    const total = pack.sections.reduce((n, s) => n + s.items.length, 0);
-    expect(optionalCount).toBeGreaterThanOrEqual(2);
-    expect(missingCount + optionalCount).toBe(total);
-
-    fireEvent.click(missingChip);
+    fireEvent.click(screen.getByRole('button', { name: /^Needs attention/ }));
     expect(screen.queryByRole('heading', { name: 'My notes' })).toBeNull();
     expect(screen.getByRole('heading', { name: 'Inventory and condition notes' })).toBeTruthy();
-
-    fireEvent.click(optionalChip);
-    expect(screen.getByRole('heading', { name: 'My notes' })).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'Inventory and condition notes' })).toBeNull();
   });
 
   it('engine statuses and counts are unchanged (presentation only)', () => {
@@ -79,6 +73,7 @@ describe('polish 2: optional items are not shown as Missing', () => {
 describe('polish 3: valid without an expiry date', () => {
   it('shows "Valid (no expiry date set)" when a dated item has an issue date but no expiry or interval', () => {
     render(<App />);
+    expandCard('Energy certificate');
     const input = document.getElementById('f-energy-certificate-energyCertDate') as HTMLInputElement;
     fireEvent.change(input, { target: { value: '2020-01-01' } });
     expect(badgeText('Energy certificate')).toBe('Valid (no expiry date set)');
@@ -101,15 +96,16 @@ describe('polish 3: valid without an expiry date', () => {
 describe('polish 4 and 5: inputs and file picker', () => {
   it('interval placeholder is short and notes textarea spans the card', () => {
     render(<App />);
-    const interval = screen.getAllByPlaceholderText('Months (optional)');
-    expect(interval.length).toBeGreaterThan(0);
-    expect(screen.queryByPlaceholderText(/Used only if no next-due date/)).toBeNull();
+    expandCard('Energy certificate');
+    expect(screen.getByPlaceholderText('e.g. 12')).toBeTruthy();
+    expandCard('My notes');
     const notes = document.getElementById('f-my-notes-notes')!;
     expect(notes.closest('label')!.classList.contains('field-wide')).toBe(true);
   });
 
   it('file input is visually hidden behind an "Attach local file" button label', () => {
     render(<App />);
+    expandCard('Energy certificate');
     const input = screen.getByLabelText(/Attach local file to Energy certificate/) as HTMLInputElement;
     expect(input.type).toBe('file');
     expect(input.classList.contains('visually-hidden')).toBe(true);
@@ -118,6 +114,7 @@ describe('polish 4 and 5: inputs and file picker', () => {
 
   it('attachment confirmation uses singular and plural correctly', async () => {
     render(<App />);
+    expandCard('Energy certificate');
     const input = screen.getByLabelText(/Attach local file to Energy certificate/) as HTMLInputElement;
     const pdf = (name: string) => new File([new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31])], name, { type: 'application/pdf' });
     fireEvent.change(input, { target: { files: [pdf('one.pdf')] } });
@@ -127,43 +124,30 @@ describe('polish 4 and 5: inputs and file picker', () => {
   });
 });
 
-describe('polish 6: single demo notice, sticky summary, gap links', () => {
-  it('shows exactly one demo notice after loading the demo', () => {
+describe('polish 6: clean demo state and clickable attention jump', () => {
+  it('shows demo property name cleanly in top selector without duplicate banners', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Load synthetic demo property/i }));
-    const hits = screen.getAllByText(/Synthetic demo property \(fictional data\)/);
-    expect(hits.length).toBe(1);
-    expect(document.querySelector('p.message')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /load the demo property/i }));
+    expect(screen.getByText('Flat 2, 1 Example Street (Demo)')).toBeTruthy();
+    expect(document.querySelector('.status-toast')).toBeNull();
   });
 
-  it('gap entries link to their checklist card anchors', () => {
+  it('clicking "items need attention" filters and expands the first attention item', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Load synthetic demo property/i }));
-    const gaps = screen.getByRole('heading', { name: 'Gaps to close' }).parentElement!;
-    const link = within(gaps).getByRole('link', { name: 'Inventory and condition notes' });
-    expect(link.getAttribute('href')).toBe('#item-inventory');
-    const target = document.getElementById('item-inventory')!;
-    expect(target.tagName).toBe('ARTICLE');
-    fireEvent.click(link);
-    expect(document.activeElement).toBe(target);
-  });
-
-  it('clicking a gap link while a filter hides the card clears the filter first', () => {
-    render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Load synthetic demo property/i }));
-    fireEvent.click(screen.getByRole('button', { name: /^Valid \(/ }));
+    fireEvent.click(screen.getByRole('button', { name: /load the demo property/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sorted/ }));
     expect(document.getElementById('item-inventory')).toBeNull();
-    const gaps = screen.getByRole('heading', { name: 'Gaps to close' }).parentElement!;
-    fireEvent.click(within(gaps).getByRole('link', { name: 'Inventory and condition notes' }));
+    fireEvent.click(screen.getByRole('button', { name: /2 items need attention/i }));
     expect(document.getElementById('item-inventory')).not.toBeNull();
+    expect(document.getElementById('item-energy-certificate')).not.toBeNull();
   });
 });
 
-describe('polish 7: compact AI payload preview', () => {
+describe('polish 7: compact AI payload preview inside Privacy & AI Helper drawer', () => {
   it('puts the simulate button before a collapsible, scrollable payload preview', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Load synthetic demo property/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Show optional AI gap check/i }));
+    fireEvent.click(screen.getByRole('button', { name: /load the demo property/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Privacy & AI Helper' }));
     const sim = screen.getByRole('button', { name: 'Simulate AI Review (Synthetic)' });
     expect(sim.classList.contains('primary')).toBe(true);
     const preview = screen.getByLabelText('Redacted payload preview');
