@@ -53,6 +53,32 @@ function fieldIndex(pack: RulePack, answers: Answers): Map<string, FieldValue> {
   return idx;
 }
 
+/** Index every field definition by id, so condition messages can use the human label instead of the internal id. */
+function fieldDefIndex(pack: RulePack): Map<string, FieldDef> {
+  const idx = new Map<string, FieldDef>();
+  for (const s of pack.sections) {
+    for (const it of s.items) {
+      for (const f of it.fields) if (!idx.has(f.id)) idx.set(f.id, f);
+    }
+  }
+  return idx;
+}
+
+function humanValue(v: string | boolean | number): string {
+  if (v === true) return 'Yes';
+  if (v === false) return 'No';
+  return String(v);
+}
+
+/** e.g. Only applies when "Does the property have a gas supply?" is Yes */
+export function describeCondition(
+  cond: { field: string; equals: string | boolean | number },
+  fieldDefs?: Map<string, FieldDef>,
+): string {
+  const label = fieldDefs?.get(cond.field)?.label ?? cond.field;
+  return `Only applies when "${label}" is ${humanValue(cond.equals)}`;
+}
+
 function dateFields(item: ItemDef): FieldDef[] {
   return item.fields.filter((f) => f.type === 'date');
 }
@@ -128,7 +154,7 @@ export function evaluateItem(
   item: ItemDef,
   sectionId: string,
   answer: ItemAnswer | undefined,
-  ctx: { asOfDate: string; reminderLeadDays: number; fields: Map<string, FieldValue> },
+  ctx: { asOfDate: string; reminderLeadDays: number; fields: Map<string, FieldValue>; fieldDefs?: Map<string, FieldDef> },
 ): ItemResult {
   const base = {
     itemId: item.id,
@@ -152,7 +178,7 @@ export function evaluateItem(
   if (item.appliesWhen) {
     const v = ctx.fields.get(item.appliesWhen.field);
     if (v !== undefined && v !== item.appliesWhen.equals) {
-      return na(`Only applies when "${item.appliesWhen.field}" is ${String(item.appliesWhen.equals)}`);
+      return na(describeCondition(item.appliesWhen, ctx.fieldDefs));
     }
   }
 
@@ -187,7 +213,7 @@ export function evaluateItem(
         reasons.push(`Date ${exp.date} is in ${daysUntil} day(s)${src}`);
       }
     } else {
-      reasons.push('No next-due or expiry date entered, so expiry is not checked');
+      reasons.push('Valid (no expiry date set): no next-due or expiry date or interval entered, so expiry is not checked');
     }
   }
   if (item.kind === 'document' && item.attachment?.allowed !== false && base.attachmentCount === 0) {
@@ -211,10 +237,11 @@ export function evaluate(pack: RulePack, answers: Answers): ReadinessReport {
   const reminderLeadDays =
     Number.isFinite(answers.reminderLeadDays) && answers.reminderLeadDays >= 0 ? Math.floor(answers.reminderLeadDays) : DEFAULT_REMINDER_LEAD_DAYS;
   const fields = fieldIndex(pack, answers);
+  const fieldDefs = fieldDefIndex(pack);
   const items: ItemResult[] = [];
   for (const s of pack.sections) {
     for (const it of s.items) {
-      items.push(evaluateItem(it, s.id, answers.items[it.id], { asOfDate, reminderLeadDays, fields }));
+      items.push(evaluateItem(it, s.id, answers.items[it.id], { asOfDate, reminderLeadDays, fields, fieldDefs }));
     }
   }
 

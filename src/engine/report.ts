@@ -1,5 +1,5 @@
 // Human-readable report rendering (Markdown) and the machine-readable summary.
-import type { Answers, ReadinessReport, RulePack, ItemStatus } from './types';
+import type { Answers, ReadinessReport, RulePack, ItemStatus, Importance } from './types';
 
 export const DISCLAIMER_SHORT =
   'Organisational aid only. Not legal, tax, financial, regulatory or professional advice. ' +
@@ -13,6 +13,24 @@ export const STATUS_LABEL: Record<ItemStatus, string> = {
   expired: 'Expired',
   not_applicable: 'Not applicable',
 };
+
+export const OPTIONAL_UNSET_LABEL = 'Optional (not set)';
+export const NO_EXPIRY_LABEL = 'Valid (no expiry date set)';
+
+/**
+ * Badge / report wording for a result. Engine statuses are unchanged; this only makes the
+ * presentation clearer: a blank optional item reads "Optional (not set)" instead of "Missing",
+ * and a valid item that tracks expiry but has no expiry date, next-due date or interval reads
+ * "Valid (no expiry date set)" so nobody assumes expiry was checked.
+ */
+export function displayStatusLabel(
+  r: { status: ItemStatus; importance: Importance },
+  opts: { tracksExpiry?: boolean; expiryDate?: string | null } = {},
+): string {
+  if (r.status === 'missing' && r.importance === 'optional') return OPTIONAL_UNSET_LABEL;
+  if (r.status === 'valid' && opts.tracksExpiry && (opts.expiryDate ?? null) === null) return NO_EXPIRY_LABEL;
+  return STATUS_LABEL[r.status];
+}
 
 export interface SummaryJson {
   generator: string;
@@ -69,7 +87,7 @@ export function buildReportMarkdown(pack: RulePack, report: ReadinessReport): st
       const r = report.items.find((x) => x.itemId === it.id);
       if (!r) continue;
       lines.push(
-        `| ${mdCell(r.label)} | ${r.importance} | ${STATUS_LABEL[r.status]} | ${r.expiryDate ?? ''} | ${r.attachmentCount} | ${mdCell(r.reasons.join('; '))} |`,
+        `| ${mdCell(r.label)} | ${r.importance} | ${displayStatusLabel(r, { tracksExpiry: !!it.expiry?.tracksExpiry, expiryDate: r.expiryDate })} | ${r.expiryDate ?? ''} | ${r.attachmentCount} | ${mdCell(r.reasons.join('; '))} |`,
       );
     }
     lines.push('');

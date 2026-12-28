@@ -20,6 +20,9 @@
     "schema:compile": "node scripts/precompile-schema.mjs"
   },
   "dependencies": {
+    "@fontsource/dm-sans": "^6.0.1",
+    "@fontsource/fraunces": "^6.0.2",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
     "ajv": "^8.21.0",
     "ajv-formats": "^3.0.1",
     "fflate": "^0.8.4",
